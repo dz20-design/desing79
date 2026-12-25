@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DESING • MD5 Prediction</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#21314a;--muted:#8ea1bd;--text:#edf4ff;--cyan:#36c5f0;--green:#2dd4a0;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17304e 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1.6px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#38bdf8,#2563eb);display:grid;place-items:center;box-shadow:0 0 28px #0ea5e955}
+.pill{font-size:11px;padding:5px 9px;border:1px solid #245b52;border-radius:99px;color:var(--green);background:#0b2825}
+.panel{background:linear-gradient(145deg,#111d30,#0d1625);border:1px solid var(--line);border-radius:19px;padding:19px;box-shadow:0 18px 50px #0004}
+.hero{position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#0ea5e91a;filter:blur(40px);right:-60px;top:-80px;pointer-events:none}
+.kicker{font-size:11px;color:var(--muted);letter-spacing:1.8px;font-weight:800}.session{font-size:13px;color:var(--muted);margin-top:7px}
+.prediction{font-size:clamp(42px,12vw,64px);font-weight:950;letter-spacing:2px;text-align:center;margin:18px 0 4px;text-shadow:0 0 28px #38bdf855}
+.prediction.tai{color:#fb7185}.prediction.xiu{color:#60a5fa}.confidence{text-align:center;color:var(--muted);font-size:13px}
+.meter{height:5px;background:#1c2b40;border-radius:10px;overflow:hidden;margin:16px 0 4px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#2dd4a0);transition:width .5s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.stat{background:#0b1422;border:1px solid #1d2c42;border-radius:13px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.stat b{font-size:14px}
+.section{margin-top:18px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section-head h2{font-size:14px;letter-spacing:.7px;margin:0}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:var(--muted);font-weight:650;font-size:11px;padding:10px 7px;border-bottom:1px solid var(--line)}.table td{padding:12px 7px;border-bottom:1px solid #1a2940}.table tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:7px;padding:3px 7px;font-size:10px;font-weight:900;background:#182b42}.tag.win{color:var(--green);background:#0b2b27}.tag.lose{color:var(--red);background:#321b29}.tag.pending{color:#fbbf24;background:#302714}
+.center{text-align:center}.muted{color:var(--muted)}.loader{width:17px;height:17px;border:2px solid #24445d;border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}.scan{height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:200% 100%;animation:scan 1.2s linear infinite;margin-top:15px}
+@keyframes scan{to{background-position:-200% 0}}.foot{text-align:center;color:#62748e;font-size:11px;margin-top:18px}
+@media(max-width:420px){.panel{padding:15px}.table{font-size:12px}.table th,.table td{padding:10px 5px}}
+
+/* --- Noel decorations: visual-only, original NOVA identity preserved --- */
+body{
+  background:
+    radial-gradient(circle at 8% 12%,#b91c1c18 0 2px,transparent 3px),
+    radial-gradient(circle at 91% 18%,#16a34a18 0 2px,transparent 3px),
+    radial-gradient(ellipse at 50% -20%,#24466a 0,transparent 48%),
+    var(--bg);
+}
+.wrap{position:relative}
+.top{position:relative;padding-top:8px}
+.top:before{
+  content:"";position:absolute;left:4px;right:4px;top:0;height:2px;
+  background:repeating-linear-gradient(90deg,#b91c1c 0 18px,#e7c878 18px 25px,#166534 25px 43px,transparent 43px 51px);
+  opacity:.9;border-radius:9px
+}
+.logo{
+  background:linear-gradient(145deg,#b91c1c,#7f1d1d);
+  box-shadow:0 0 22px #b91c1c44;border:1px solid #e7c87866
+}
+.brand span[style]{color:#e7c878!important}
+.pill{border-color:#386b4d;color:#b7e2c2;background:#10271d}
+.panel{
+  background:linear-gradient(145deg,#172235,#101a28);
+  border-color:#34443d
+}
+.hero:before{
+  content:"✦  ❄  ✦";position:absolute;right:16px;top:12px;
+  color:#d8e8f5;font-size:15px;letter-spacing:8px;opacity:.45;
+  pointer-events:none
+}
+.hero:after{background:#b91c1c1a}
+.kicker{color:#d9c58c}
+.section-head h2:before{content:"❄ ";color:#c9d9e8;font-size:12px}
+.stat{border-color:#2b3c36;background:#0d1a1a}
+.stat small{color:#b6c7b9}
+.meter span{background:linear-gradient(90deg,#b91c1c,#e7c878,#166534)}
+.prediction{ text-shadow:0 0 24px #e7c87833 }
+.prediction.tai{color:#ef8585}
+.prediction.xiu{color:#9bc7f4}
+.table th{border-bottom-color:#3a493d}
+.table td{border-bottom-color:#26382f}
+.tag.win{color:#b7e2c2;background:#123322}
+.tag.lose{color:#ffaaaa;background:#391d22}
+.tag.pending{color:#f0d99b;background:#342b18}
+.foot:before{content:"🎄  ";opacity:.8}
+.foot:after{content:"  ❄";opacity:.8}
+.snow{
+  position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;
+  opacity:.42
+}
+.snow:before,.snow:after{
+  content:"❄     ✦       ❄       ✧        ❄";
+  position:absolute;top:-24px;left:8%;width:84%;
+  color:#dceaf5;font-size:12px;letter-spacing:24px;
+  animation:snowfall 18s linear infinite
+}
+.snow:after{left:48%;animation-duration:25s;animation-delay:-9s;font-size:10px;opacity:.7}
+@keyframes snowfall{to{transform:translateY(110vh) rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.snow:before,.snow:after{animation:none}}
+@media(max-width:420px){
+  .hero:before{font-size:12px;right:10px}
+  .top{margin-bottom:18px}
+}
+</style>
+</head>
+<body><div class="snow" aria-hidden="true"></div><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">N</div><span>DESING <span style="color:#38bdf8">MD5</span></span></div><span class="pill" id="status">● ĐANG KẾT NỐI</span></header>
+<section class="panel hero">
+  <div class="kicker">DỰ ĐOÁN PHIÊN TIẾP THEO</div>
+  <div class="session" id="session">Đang đồng bộ dữ liệu…</div>
+  <div class="center" id="thinking" style="margin-top:20px"><span class="loader"></span><span class="muted">Đang phân tích dữ liệu</span><div class="scan"></div></div>
+  <div id="result" hidden><div class="prediction" id="side">--</div><div class="confidence" id="confidence">tin cậy: --</div><div class="meter"><span id="meter"></span></div></div>
+  <div class="grid"><div class="stat"><small>PHIÊN MỚI NHẤT</small><b id="latest">--</b></div><div class="stat"><small>CHẾ ĐỘ DỰ ĐOÁN</small><b id="mode">BÌNH THƯỜNG</b></div></div>
+</section>
+<section class="panel section">
+  <div class="section-head"><h2>LỊCH SỬ DỰ ĐOÁN</h2><span class="muted" style="font-size:11px" id="count">0 phiên</span></div>
+  <div style="overflow-x:auto"><table class="table"><thead><tr><th>PHIÊN</th><th>DỰ ĐOÁN</th><th>KẾT QUẢ</th><th>ĐÁNH GIÁ</th></tr></thead><tbody id="history"><tr><td colspan="4" class="center muted">Đang tải dữ liệu…</td></tr></tbody></table></div>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function label(v){return v==="TAI"?"TÀI":v==="XIU"?"XỈU":"--"}
+function render(data){
+  $("status").textContent=data.online?"● ĐANG HOẠT ĐỘNG":"● MẤT KẾT NỐI";
+  $("status").style.color=data.online?"#2dd4a0":"#fb7185";
+  $("latest").textContent=data.latestSession??"--";
+  const a=data.analysis||{};
+  $("mode").textContent=data.invertMode?"ĐANG ĐẢO":
+    a.status==="AGREE"?"ĐỒNG THUẬN":
+    a.status==="BROKEN"?"GÃY CẦU":
+    a.status==="CONFLICT"?"CHƯA ĐỒNG THUẬN":"BÌNH THƯỜNG";
+  const p=data.currentPrediction;
+  if(p){
+    $("thinking").hidden=true;$("result").hidden=false;
+    const reason=p.invertReason||p.analysisReason||data.invertReason||a.reason;
+    $("session").textContent="Phiên dự đoán: "+p.session+(reason?" • "+reason:"");
+    $("side").textContent=label(p.prediction);
+    $("side").className="prediction "+(p.prediction==="TAI"?"tai":"xiu");
+    $("confidence").textContent="Độ tin cậy: "+p.confidence+"%";
+    $("meter").style.width=p.confidence+"%";
+  }else{
+    $("thinking").hidden=false;$("result").hidden=true;
+    $("session").textContent="Đang chờ đủ dữ liệu hợp lệ"+(a.reason?" • "+a.reason:"");
+  }
+  const rows=data.history||[];$("count").textContent=rows.length+" phiên";
+  $("history").innerHTML=rows.length?rows.map(r=>{
+    const cls=r.evaluation==="WIN"?"win":r.evaluation==="LOSE"?"lose":"pending";
+    const evalText=r.evaluation==="PENDING"?"CHỜ":r.evaluation;
+    return `<tr><td>${r.session}</td><td>${label(r.prediction)}</td><td>${label(r.result)}</td><td><span class="tag ${cls}">${evalText}</span></td></tr>`;
+  }).join(""):'<tr><td colspan="4" class="center muted">Chưa có lịch sử</td></tr>';
+}
+async function update(){
+  try{const r=await fetch("/api/status",{cache:"no-store"});if(!r.ok)throw Error(" lỗi");render(await r.json())}
+  catch(e){$("status").textContent="● ĐANG THỬ KẾT NỐI LẠI";$("status").style.color="#fbbf24"}
+}
+update();setInterval(update,4000);
+</script></body></html>
